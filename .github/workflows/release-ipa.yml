@@ -1,0 +1,19 @@
+name: Release IPA
+on:
+  push:
+    paths:
+      - ".github/workflows/release-ipa.yml"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode IPA
+        run: base64 -d watermark-camera-unsigned.ipa.b64 > watermark-camera-unsigned.ipa
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.16 watermark-camera-unsigned.ipa --title "今日水印相机 iOS v1.16" --notes "免费无广告水印相机 iPhone 版，功能界面与安卓版一致。未签名 IPA，需用自己的 Apple ID 自签后安装（免费签名 7 天）。" || gh release upload v1.16 watermark-camera-unsigned.ipa --clobber
